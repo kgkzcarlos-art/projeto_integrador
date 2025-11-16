@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sistema de Gestão Farmacêutica - Modular</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-pills fa-2x"></i>
+                <h2>CD-MED</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <ul>
+                    <li class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</li>
+                    <li data-section="users"><i class="fas fa-users"></i> Usuários</li>
+                    <li data-section="medicines"><i class="fas fa-pills"></i> Medicamentos</li>
+                    <li data-section="lots"><i class="fas fa-boxes"></i> Lotes</li>
+                    <li data-section="stock"><i class="fas fa-warehouse"></i> Estoque</li>
+                    <li data-section="tracking"><i class="fas fa-shipping-fast"></i> Rastreamento</li>
+                    <li data-section="reports"><i class="fas fa-chart-bar"></i> Relatórios</li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h1>Dashboard</h1>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=2c5aa0&color=fff" alt="User" style="width:40px;height:40px;border-radius:50%;margin-right:8px;">
+                    <span>Administrador</span>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <section id="dashboard" class="section active">
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-title">Total de Medicamentos</div>
+                        <div class="card-value" id="total-medicines">0</div>
+                        <div class="card-footer">+5% desde o último mês</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Lotes Próximos do Vencimento</div>
+                        <div class="card-value" id="expiring-lots">0</div>
+                        <div class="card-footer">Vencimento em 30 dias</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Entregas em Andamento</div>
+                        <div class="card-value" id="active-deliveries">0</div>
+                        <div class="card-footer">Monitoradas via RFID/NFC</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Alertas de Estoque</div>
+                        <div class="card-value" id="stock-alerts">0</div>
+                        <div class="card-footer">Itens com estoque baixo</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3>Lotes Próximos do Vencimento</h3>
+                        <button class="btn btn-primary">Ver Todos</button>
+                    </div>
+                    <table id="expiring-lots-table">
+                        <thead><tr><th>Medicamento</th><th>Lote</th><th>Validade</th><th>Dias Restantes</th><th>Status</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Users -->
+            <section id="users" class="section">
+                <div class="table-container">
+                    <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3>Cadastro de Usuários</h3>
+                        <button class="btn btn-primary" id="add-user-btn">Adicionar Usuário</button>
+                    </div>
+                    <table id="users-table"><thead><tr><th>Nome</th><th>Email</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody></tbody></table>
+                </div>
+
+                <div class="form-container" id="user-form" style="display:none;">
+                    <h3>Adicionar/Editar Usuário</h3>
+                    <div class="form-row">
+                        <div><label>Nome Completo</label><input id="user-name" type="text" /></div>
+                        <div><label>Email</label><input id="user-email" type="email" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div><label>Perfil</label><select id="user-profile"><option value="admin">Administrador</option><option value="manager">Gerente</option><option value="operator">Operador</option><option value="viewer">Visualizador</option></select></div>
+                        <div><label>Status</label><select id="user-status"><option value="active">Ativo</option><option value="inactive">Inativo</option></select></div>
+                    </div>
+                    <div style="margin-top:10px;"><button class="btn btn-primary" id="save-user">Salvar</button> <button class="btn btn-danger" id="cancel-user">Cancelar</button></div>
+                </div>
+            </section>
+
+            <!-- Medicines -->
+            <section id="medicines" class="section">
+                <div class="table-container">
+                    <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3>Cadastro de Medicamentos</h3>
+                        <button class="btn btn-primary" id="add-medicine-btn">Adicionar Medicamento</button>
+                    </div>
+                    <table id="medicines-table"><thead><tr><th>Nome</th><th>Princípio Ativo</th><th>Fabricante</th><th>Forma Farmacêutica</th><th>Ações</th></tr></thead><tbody></tbody></table>
+                </div>
+
+                <div class="form-container" id="medicine-form" style="display:none;">
+                    <h3>Adicionar/Editar Medicamento</h3>
+                    <div class="form-row">
+                        <div><label>Nome do Medicamento</label><input id="medicine-name" type="text" /></div>
+                        <div><label>Princípio Ativo</label><input id="medicine-active" type="text" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div><label>Fabricante</label><input id="medicine-manufacturer" type="text" /></div>
+                        <div><label>Forma Farmacêutica</label><select id="medicine-form"><option value="comprimido">Comprimido</option><option value="capsula">Cápsula</option><option value="liquido">Líquido</option><option value="creme">Creme</option><option value="injetavel">Injetável</option></select></div>
+                    </div>
+                    <div style="margin-top:10px;"><button class="btn btn-primary" id="save-medicine">Salvar</button> <button class="btn btn-danger" id="cancel-medicine">Cancelar</button></div>
+                </div>
+            </section>
+
+            <!-- Lots -->
+            <section id="lots" class="section">
+                <div class="table-container">
+                    <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3>Cadastro de Lotes</h3>
+                        <button class="btn btn-primary" id="add-lot-btn">Adicionar Lote</button>
+                    </div>
+                    <table id="lots-table"><thead><tr><th>Medicamento</th><th>Número do Lote</th><th>Data de Fabricação</th><th>Data de Validade</th><th>Status</th><th>Ações</th></tr></thead><tbody></tbody></table>
+                </div>
+
+                <div class="form-container" id="lot-form" style="display:none;">
+                    <h3>Adicionar/Editar Lote</h3>
+                    <div class="form-row">
+                        <div><label>Medicamento</label><select id="lot-medicine"></select></div>
+                        <div><label>Número do Lote</label><input id="lot-number" type="text" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div><label>Data de Fabricação</label><input id="lot-manufacture" type="date" /></div>
+                        <div><label>Data de Validade</label><input id="lot-expiry" type="date" /></div>
+                    </div>
+                    <div style="margin-top:10px;"><button class="btn btn-primary" id="save-lot">Salvar</button> <button class="btn btn-danger" id="cancel-lot">Cancelar</button></div>
+                </div>
+            </section>
+
+            <!-- Stock -->
+            <section id="stock" class="section">
+                <div class="tabs" style="display:flex;border-bottom:1px solid #e9ecef;margin-bottom:12px;">
+                    <div class="tab active" data-tab="stock-in" style="padding:8px 12px;cursor:pointer;">Entrada de Estoque</div>
+                    <div class="tab" data-tab="stock-out" style="padding:8px 12px;cursor:pointer;">Saída de Estoque</div>
+                    <div class="tab" data-tab="stock-control" style="padding:8px 12px;cursor:pointer;">Controle de Estoque</div>
+                </div>
+
+                <div id="stock-in" class="tab-content active">
+                    <div class="form-container">
+                        <h3>Registrar Entrada no Estoque</h3>
+                        <div class="form-row">
+                            <div><label>Lote</label><select id="stock-lot"></select></div>
+                            <div><label>Quantidade</label><input id="stock-quantity" type="number" /></div>
+                        </div>
+                        <div class="form-row">
+                            <div><label>Localização</label><input id="stock-location" type="text" /></div>
+                            <div><label>Código RFID/NFC</label><input id="stock-rfid" type="text" /></div>
+                        </div>
+                        <div style="margin-top:10px;"><button class="btn btn-primary" id="save-stock-in">Registrar Entrada</button></div>
+                    </div>
+                </div>
+
+                <div id="stock-out" class="tab-content">
+                    <div class="form-container">
+                        <h3>Registrar Saída do Estoque</h3>
+                        <div class="form-row">
+                            <div><label>Lote</label><select id="out-lot"></select></div>
+                            <div><label>Quantidade</label><input id="out-quantity" type="number" /></div>
+                        </div>
+                        <div class="form-row">
+                            <div><label>Destino</label><select id="out-destination"><option value="pharmacy">Farmácia</option><option value="health-center">Posto de Saúde</option><option value="distributor">Distribuidor</option></select></div>
+                            <div><label>Motivo</label><select id="out-reason"><option value="sale">Venda</option><option value="transfer">Transferência</option><option value="donation">Doação</option><option value="expired">Vencimento</option></select></div>
+                        </div>
+                        <div style="margin-top:10px;"><button class="btn btn-primary" id="save-stock-out">Registrar Saída</button></div>
+                    </div>
+                </div>
+
+                <div id="stock-control" class="tab-content">
+                    <div class="table-container">
+                        <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3>Controle de Estoque</h3>
+                            <button class="btn btn-primary">Gerar Relatório</button>
+                        </div>
+                        <table id="stock-table"><thead><tr><th>Medicamento</th><th>Lote</th><th>Quantidade</th><th>Localização</th><th>Status</th></tr></thead><tbody></tbody></table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tracking -->
+            <section id="tracking" class="section">
+                <div class="cards" style="margin-bottom:12px;">
+                    <div class="card">
+                        <div class="card-title">Entregas em Andamento</div>
+                        <div class="card-value" id="active-tracking">0</div>
+                        <div class="card-footer">Monitoradas em tempo real</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Entregas Concluídas</div>
+                        <div class="card-value" id="completed-tracking">0</div>
+                        <div class="card-footer">Este mês</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Entregas com Problemas</div>
+                        <div class="card-value" id="problem-tracking">0</div>
+                        <div class="card-footer">Necessitam atenção</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3>Rastreamento de Entregas</h3>
+                        <button class="btn btn-primary">Atualizar Dados</button>
+                    </div>
+                    <table id="tracking-table"><thead><tr><th>Código RFID/NFC</th><th>Medicamento</th><th>Destino</th><th>Status</th><th>Última Atualização</th><th>Ações</th></tr></thead><tbody></tbody></table>
+                </div>
+            </section>
+
+            <!-- Reports -->
+            <section id="reports" class="section">
+                <div class="cards" style="margin-bottom:12px;">
+                    <div class="card">
+                        <div class="card-title">Relatório de Conformidade</div>
+                        <div class="card-value">98%</div>
+                        <div class="card-footer">Taxa de conformidade</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Movimentação de Estoque</div>
+                        <div class="card-value">1.245</div>
+                        <div class="card-footer">Itens movimentados</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Medicamentos Vencidos</div>
+                        <div class="card-value">12</div>
+                        <div class="card-footer">No último mês</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h3>Relatório de Conformidade Inicial</h3>
+                        <div>
+                            <button class="btn btn-primary">Exportar PDF</button>
+                            <button class="btn btn-secondary">Exportar Excel</button>
+                        </div>
+                    </div>
+                    <table id="reports-table"><thead><tr><th>Data</th><th>Medicamento</th><th>Lote</th><th>Conformidade</th><th>Responsável</th><th>Status</th></tr></thead><tbody></tbody></table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
